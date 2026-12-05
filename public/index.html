@@ -44,7 +44,7 @@
   </style>
 </head>
 <body>
-  <!-- Tela de login / cadastro -->
+
   <main id="tela-auth" hidden>
     <h1 id="auth-titulo">Entrar</h1>
     <form id="form-auth">
@@ -55,8 +55,7 @@
     <p class="msg" id="auth-msg"></p>
     <p class="troca"><a href="#" id="troca">Não tem conta? Cadastre-se</a></p>
   </main>
- 
-  <!-- App -->
+
   <main id="tela-app" hidden>
     <div class="topo">
       <span id="usuario"></span>
@@ -141,8 +140,7 @@
       tarefas = [];
       mostrarAuth();
     };
- 
-    // ---------- Tarefas ----------
+
     async function carregar() {
       try {
         tarefas = await api('/api/tarefas');
@@ -230,7 +228,6 @@
       $('prazo').value = '';
     });
  
-    // ---------- Início: já está logado? ----------
     (async () => {
       try { mostrarApp(await api('/api/auth')); }
       catch { mostrarAuth(); }
