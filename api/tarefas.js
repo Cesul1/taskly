@@ -7,6 +7,8 @@ export default async function handler(req, res) {
   try {
     const usuario = usuarioDaRequisicao(req);
     if (!usuario) return res.status(401).json({ erro: 'Não autenticado' });
+   
+    res.setHeader('Cache-Control', 'no-store');
  
     const id = Number(req.query.id);
  
@@ -43,7 +45,7 @@ export default async function handler(req, res) {
           WHERE id = ${id} AND usuario_id = ${usuario.id}
           RETURNING id, titulo, concluida, prazo::text AS prazo, criada_em`;
       } else {
-        // alternar concluída
+        
         [t] = await sql`
           UPDATE tarefas SET concluida = NOT concluida
           WHERE id = ${id} AND usuario_id = ${usuario.id}
