@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de Afazeres</title>
+  <style>
+    body { font-family: sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; padding: 40px 15px; margin: 0; }
+    main { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.1); width: 100%; max-width: 440px; align-self: flex-start; }
+    [hidden] { display: none !important; }
+    h1 { margin: 0 0 15px; font-size: 1.5rem; color: #333; text-align: center; }
+    input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; min-width: 0; }
+    button { padding: 8px 12px; border: none; border-radius: 4px; background-color: #28a745; color: #fff; cursor: pointer; }
+    button:hover { opacity: .9; }
+    .msg { color: #d9534f; font-size: .9rem; margin: 10px 0; min-height: 1em; }
+ 
+    #form-auth { display: flex; flex-direction: column; gap: 10px; }
+    .troca { text-align: center; font-size: .9rem; margin-bottom: 0; }
+ 
+    .topo { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; color: #666; margin-bottom: 10px; gap: 8px; }
+    .topo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .topo button { background: #6c757d; padding: 4px 10px; }
+ 
+    #form { display: flex; gap: 8px; flex-wrap: wrap; }
+    #titulo { flex: 1 1 160px; }
+    #prazo { flex: 0 1 140px; }
+ 
+    .filtros { display: flex; gap: 6px; margin-top: 12px; }
+    .filtros button { background: #e9ecef; color: #333; flex: 1; }
+    .filtros button.ativo { background: #0d6efd; color: #fff; }
+ 
+    ul { list-style: none; padding: 0; margin: 15px 0 0; }
+    li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid #eee; }
+    li .texto { flex: 1; cursor: pointer; word-break: break-word; }
+    li .prazo { display: block; font-size: .75rem; color: #888; }
+    li .prazo.atrasada { color: #d9534f; font-weight: bold; }
+    li.feita .titulo { text-decoration: line-through; color: #888; }
+    li button { padding: 4px 8px; font-size: .85rem; }
+    li .editar { background: #ffc107; color: #333; }
+    li .excluir { background: #dc3545; }
+ 
+    .rodape { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; font-size: .85rem; color: #666; }
+    .rodape button { background: #6c757d; padding: 4px 10px; }
+  </style>
+</head>
+<body>
+  <!-- Tela de login / cadastro -->
+  <main id="tela-auth" hidden>
+    <h1 id="auth-titulo">Entrar</h1>
+    <form id="form-auth">
+      <input type="email" id="email" placeholder="E-mail" required autocomplete="email">
+      <input type="password" id="senha" placeholder="Senha (mín. 6 caracteres)" required minlength="6" autocomplete="current-password">
+      <button type="submit" id="auth-btn">Entrar</button>
+    </form>
+    <p class="msg" id="auth-msg"></p>
+    <p class="troca"><a href="#" id="troca">Não tem conta? Cadastre-se</a></p>
+  </main>
+ 
+  <!-- App -->
+  <main id="tela-app" hidden>
+    <div class="topo">
+      <span id="usuario"></span>
+      <button id="sair">Sair</button>
+    </div>
+    <h1>Lista de Afazeres</h1>
+    <form id="form">
+      <input type="text" id="titulo" placeholder="Nova tarefa..." maxlength="200" required>
+      <input type="date" id="prazo" title="Prazo (opcional)">
+      <button type="submit">Adicionar</button>
+    </form>
+    <div class="filtros" id="filtros">
+      <button data-f="todas" class="ativo">Todas</button>
+      <button data-f="pendentes">Pendentes</button>
+      <button data-f="concluidas">Concluídas</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <ul id="lista"></ul>
+    <div class="rodape">
+      <span id="contador"></span>
+      <button id="limpar">Limpar concluídas</button>
+    </div>
+  </main>
+ 
+  <script>
+    const $ = id => document.getElementById(id);
+    let modoCadastro = false;
+    let filtro = 'todas';
+    let tarefas = [];
+ 
+    async function api(url, opts = {}) {
+      const r = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      const dados = r.status === 204 ? null : await r.json().catch(() => null);
+      if (r.status === 401 && url.startsWith('/api/tarefas')) { mostrarAuth(); throw new Error('Sessão expirada, entre novamente'); }
+      if (!r.ok) throw new Error(dados?.erro || 'Erro na requisição');
+      return dados;
+    }
+ 
+    // ---------- Telas ----------
+    function mostrarAuth() {
+      $('tela-app').hidden = true;
+      $('tela-auth').hidden = false;
+    }
+    function mostrarApp(usuario) {
+      $('tela-auth').hidden = true;
+      $('tela-app').hidden = false;
+      $('usuario').textContent = usuario.email;
+      carregar();
+    }
+ 
+    // ---------- Auth ----------
+    $('troca').onclick = e => {
+      e.preventDefault();
+      modoCadastro = !modoCadastro;
+      $('auth-titulo').textContent = modoCadastro ? 'Criar conta' : 'Entrar';
+      $('auth-btn').textContent = modoCadastro ? 'Cadastrar' : 'Entrar';
+      $('troca').textContent = modoCadastro ? 'Já tem conta? Entrar' : 'Não tem conta? Cadastre-se';
+      $('senha').autocomplete = modoCadastro ? 'new-password' : 'current-password';
+      $('auth-msg').textContent = '';
+    };
+ 
+    $('form-auth').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        const acao = modoCadastro ? 'cadastro' : 'login';
+        const u = await api(`/api/auth?acao=${acao}`, {
+          method: 'POST',
+          body: JSON.stringify({ email: $('email').value, senha: $('senha').value })
+        });
+        $('senha').value = '';
+        $('auth-msg').textContent = '';
+        mostrarApp(u);
+      } catch (err) { $('auth-msg').textContent = err.message; }
+    });
+ 
+    $('sair').onclick = async () => {
+      await api('/api/auth?acao=logout', { method: 'POST' });
+      tarefas = [];
+      mostrarAuth();
+    };
+ 
+    // ---------- Tarefas ----------
+    async function carregar() {
+      try {
+        tarefas = await api('/api/tarefas');
+        $('msg').textContent = '';
+        render();
+      } catch (e) { $('msg').textContent = 'Erro: ' + e.message; }
+    }
+ 
+    function formatarData(s) { const [a, m, d] = s.split('-'); return `${d}/${m}/${a}`; }
+ 
+    function render() {
+      const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD
+      const visiveis = tarefas.filter(t =>
+        filtro === 'todas' ? true : filtro === 'concluidas' ? t.concluida : !t.concluida);
+ 
+      const lista = $('lista');
+      lista.innerHTML = '';
+      visiveis.forEach(t => {
+        const li = document.createElement('li');
+        if (t.concluida) li.className = 'feita';
+ 
+        const texto = document.createElement('div');
+        texto.className = 'texto';
+        texto.onclick = () => alternar(t.id);
+        const titulo = document.createElement('span');
+        titulo.className = 'titulo';
+        titulo.textContent = t.titulo;
+        texto.appendChild(titulo);
+        if (t.prazo) {
+          const p = document.createElement('span');
+          p.className = 'prazo' + (!t.concluida && t.prazo < hoje ? ' atrasada' : '');
+          p.textContent = 'Prazo: ' + formatarData(t.prazo) + (!t.concluida && t.prazo < hoje ? ' (atrasada)' : '');
+          texto.appendChild(p);
+        }
+ 
+        const ed = document.createElement('button');
+        ed.className = 'editar'; ed.textContent = 'Editar';
+        ed.onclick = () => editar(t);
+        const ex = document.createElement('button');
+        ex.className = 'excluir'; ex.textContent = 'Excluir';
+        ex.onclick = () => excluir(t.id);
+ 
+        li.append(texto, ed, ex);
+        lista.appendChild(li);
+      });
+ 
+      const pend = tarefas.filter(t => !t.concluida).length;
+      $('contador').textContent = `${pend} pendente(s) de ${tarefas.length}`;
+    }
+ 
+    async function acao(fn) {
+      try { await fn(); await carregar(); }
+      catch (e) { $('msg').textContent = 'Erro: ' + e.message; }
+    }
+ 
+    const alternar = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'PUT' }));
+    const excluir = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'DELETE' }));
+    const editar = t => {
+      const novo = prompt('Editar tarefa:', t.titulo);
+      if (novo === null || !novo.trim()) return;
+      acao(() => api(`/api/tarefas?id=${t.id}`, { method: 'PUT', body: JSON.stringify({ titulo: novo }) }));
+    };
+ 
+    $('limpar').onclick = () => {
+      if (!tarefas.some(t => t.concluida)) return;
+      if (confirm('Apagar todas as tarefas concluídas?'))
+        acao(() => api('/api/tarefas?concluidas=1', { method: 'DELETE' }));
+    };
+ 
+    $('filtros').addEventListener('click', e => {
+      const f = e.target.dataset.f;
+      if (!f) return;
+      filtro = f;
+      document.querySelectorAll('#filtros button').forEach(b => b.classList.toggle('ativo', b.dataset.f === f));
+      render();
+    });
+ 
+    $('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      await acao(() => api('/api/tarefas', {
+        method: 'POST',
+        body: JSON.stringify({ titulo: $('titulo').value, prazo: $('prazo').value || null })
+      }));
+      $('titulo').value = '';
+      $('prazo').value = '';
+    });
+ 
+    // ---------- Início: já está logado? ----------
+    (async () => {
+      try { mostrarApp(await api('/api/auth')); }
+      catch { mostrarAuth(); }
+    })();
+  </script>
+</body>
+</html>
+ 
