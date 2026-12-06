@@ -31,14 +31,13 @@
  
     ul { list-style: none; padding: 0; margin: 15px 0 0; }
     li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid #eee; }
-    li .texto { flex: 1; cursor: default; word-break: break-word; }
+    li .texto { flex: 1; cursor: pointer; word-break: break-word; }
     li .prazo { display: block; font-size: .75rem; color: #888; }
     li .prazo.atrasada { color: #d9534f; font-weight: bold; }
     li.feita .titulo { text-decoration: line-through; color: #888; }
     li button { padding: 4px 8px; font-size: .85rem; }
     li .editar { background: #ffc107; color: #333; }
     li .excluir { background: #dc3545; }
-    li input[type="checkbox"] { width: 18px; height: 18px; padding: 0; flex-shrink: 0; cursor: pointer;}
  
     .rodape { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; font-size: .85rem; color: #666; }
     .rodape button { background: #6c757d; padding: 4px 10px; }
@@ -168,15 +167,11 @@
       lista.innerHTML = '';
       visiveis.forEach(t => {
         const li = document.createElement('li');
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.checked = t.concluida;
-        chk.setAttribute('aria-label', 'Marcar como concluída');
-        chk.onchange
         if (t.concluida) li.className = 'feita';
  
         const texto = document.createElement('div');
         texto.className = 'texto';
+        texto.onclick = () => alternar(t.id);
         const titulo = document.createElement('span');
         titulo.className = 'titulo';
         titulo.textContent = t.titulo;
@@ -195,7 +190,7 @@
         ex.className = 'excluir'; ex.textContent = 'Excluir';
         ex.onclick = () => excluir(t.id);
  
-        li.append(chk, texto, ed, ex);
+        li.append(texto, ed, ex);
         lista.appendChild(li);
       });
  
