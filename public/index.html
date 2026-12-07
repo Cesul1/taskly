@@ -30,8 +30,9 @@
     .filtros button.ativo { background: #0d6efd; color: #fff; }
  
     ul { list-style: none; padding: 0; margin: 15px 0 0; }
-    li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-bottom: 1px solid #eee; }
-    li .texto { flex: 1; cursor: pointer; word-break: break-word; }
+    li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
+    li input[type="checkbox"] { width: 18px; height: 18px; padding: 0; flex-shrink: 0; cursor: pointer; }
+    li .texto { flex: 1; word-break: break-word; }
     li .prazo { display: block; font-size: .75rem; color: #888; }
     li .prazo.atrasada { color: #d9534f; font-weight: bold; }
     li.feita .titulo { text-decoration: line-through; color: #888; }
@@ -41,12 +42,29 @@
  
     .rodape { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; font-size: .85rem; color: #666; }
     .rodape button { background: #6c757d; padding: 4px 10px; }
+ 
+    .conta { text-align: center; margin: 18px 0 0; }
+    .link-perigo { background: none; color: #dc3545; text-decoration: underline; padding: 4px; font-size: .8rem; }
+ 
+    /* Janelas (modais) */
+    dialog { border: none; border-radius: 8px; padding: 22px; width: min(92vw, 380px); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+    dialog::backdrop { background: rgba(0,0,0,.45); }
+    dialog h2 { margin: 0 0 10px; font-size: 1.15rem; color: #333; }
+    dialog p { margin: 0 0 12px; font-size: .9rem; color: #555; }
+    dialog form { display: flex; flex-direction: column; gap: 10px; }
+    dialog input { width: 100%; box-sizing: border-box; }
+    dialog .msg { margin: 0; }
+    .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .acoes .cancelar { background: #6c757d; }
+    .acoes .perigo { background: #dc3545; }
   </style>
 </head>
 <body>
+  <!-- Tela de login / cadastro -->
   <main id="tela-auth" hidden>
     <h1 id="auth-titulo">Entrar</h1>
     <form id="form-auth">
+      <input type="text" id="nome" placeholder="Seu nome" maxlength="50" autocomplete="name" hidden>
       <input type="email" id="email" placeholder="E-mail" required autocomplete="email">
       <input type="password" id="senha" placeholder="Senha (mín. 6 caracteres)" required minlength="6" autocomplete="current-password">
       <button type="submit" id="auth-btn">Entrar</button>
@@ -55,6 +73,7 @@
     <p class="troca"><a href="#" id="troca">Não tem conta? Cadastre-se</a></p>
   </main>
  
+  <!-- App -->
   <main id="tela-app" hidden>
     <div class="topo">
       <span id="usuario"></span>
@@ -77,13 +96,45 @@
       <span id="contador"></span>
       <button id="limpar">Limpar concluídas</button>
     </div>
+    <p class="conta"><button id="excluir-conta" class="link-perigo">Excluir minha conta</button></p>
   </main>
+ 
+  <!-- Janela: editar tarefa -->
+  <dialog id="dlg-editar">
+    <h2>Editar tarefa</h2>
+    <form id="form-editar">
+      <input type="text" id="editar-titulo" maxlength="200" required>
+      <p class="msg" id="editar-msg"></p>
+      <div class="acoes">
+        <button type="button" class="cancelar" id="editar-cancelar">Cancelar</button>
+        <button type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+ 
+  <!-- Janela: excluir conta -->
+  <dialog id="dlg-excluir">
+    <h2>Excluir conta</h2>
+    <p>Isso apaga sua conta e todas as suas tarefas, e não dá para desfazer. Para confirmar, digite seu e-mail e sua senha.</p>
+    <form id="form-excluir">
+      <input type="email" id="excluir-email" placeholder="E-mail" required autocomplete="off">
+      <input type="password" id="excluir-senha" placeholder="Senha" required autocomplete="current-password">
+      <p class="msg" id="excluir-msg"></p>
+      <div class="acoes">
+        <button type="button" class="cancelar" id="excluir-cancelar">Cancelar</button>
+        <button type="submit" class="perigo">Excluir minha conta</button>
+      </div>
+    </form>
+  </dialog>
  
   <script>
     const $ = id => document.getElementById(id);
+    const dlgEditar = $('dlg-editar');
+    const dlgExcluir = $('dlg-excluir');
     let modoCadastro = false;
     let filtro = 'todas';
     let tarefas = [];
+    let idEditando = null;
  
     async function api(url, opts = {}) {
       const r = await fetch(url, {
@@ -108,20 +159,26 @@
  
     function mostrarAuth() {
       limparTela();
+      dlgEditar.close();
+      dlgExcluir.close();
       $('tela-app').hidden = true;
       $('tela-auth').hidden = false;
     }
+ 
     function mostrarApp(usuario) {
       limparTela();
       $('tela-auth').hidden = true;
       $('tela-app').hidden = false;
-      $('usuario').textContent = usuario.email;
+      $('usuario').textContent = usuario.nome || usuario.email;
+      $('usuario').title = usuario.email;
       carregar();
     }
  
     $('troca').onclick = e => {
       e.preventDefault();
       modoCadastro = !modoCadastro;
+      $('nome').hidden = !modoCadastro;
+      $('nome').required = modoCadastro;
       $('auth-titulo').textContent = modoCadastro ? 'Criar conta' : 'Entrar';
       $('auth-btn').textContent = modoCadastro ? 'Cadastrar' : 'Entrar';
       $('troca').textContent = modoCadastro ? 'Já tem conta? Entrar' : 'Não tem conta? Cadastre-se';
@@ -133,11 +190,11 @@
       e.preventDefault();
       try {
         const acao = modoCadastro ? 'cadastro' : 'login';
-        const u = await api(`/api/auth?acao=${acao}`, {
-          method: 'POST',
-          body: JSON.stringify({ email: $('email').value, senha: $('senha').value })
-        });
+        const corpo = { email: $('email').value, senha: $('senha').value };
+        if (modoCadastro) corpo.nome = $('nome').value;
+        const u = await api(`/api/auth?acao=${acao}`, { method: 'POST', body: JSON.stringify(corpo) });
         $('senha').value = '';
+        $('nome').value = '';
         $('auth-msg').textContent = '';
         mostrarApp(u);
       } catch (err) { $('auth-msg').textContent = err.message; }
@@ -147,7 +204,25 @@
       await api('/api/auth?acao=logout', { method: 'POST' });
       mostrarAuth();
     };
+
+    $('excluir-conta').onclick = () => {
+      $('excluir-msg').textContent = '';
+      dlgExcluir.showModal();
+    };
+    $('excluir-cancelar').onclick = () => dlgExcluir.close();
+    dlgExcluir.addEventListener('close', () => $('form-excluir').reset());
  
+    $('form-excluir').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await api('/api/auth?acao=excluir', {
+          method: 'POST',
+          body: JSON.stringify({ email: $('excluir-email').value, senha: $('excluir-senha').value })
+        });
+        mostrarAuth();
+      } catch (err) { $('excluir-msg').textContent = err.message; }
+    });
+
     async function carregar() {
       try {
         tarefas = await api('/api/tarefas');
@@ -169,17 +244,23 @@
         const li = document.createElement('li');
         if (t.concluida) li.className = 'feita';
  
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = t.concluida;
+        chk.setAttribute('aria-label', 'Marcar como concluída');
+        chk.onchange = () => alternar(t.id);
+ 
         const texto = document.createElement('div');
         texto.className = 'texto';
-        texto.onclick = () => alternar(t.id);
         const titulo = document.createElement('span');
         titulo.className = 'titulo';
         titulo.textContent = t.titulo;
         texto.appendChild(titulo);
         if (t.prazo) {
+          const atrasada = !t.concluida && t.prazo < hoje;
           const p = document.createElement('span');
-          p.className = 'prazo' + (!t.concluida && t.prazo < hoje ? ' atrasada' : '');
-          p.textContent = 'Prazo: ' + formatarData(t.prazo) + (!t.concluida && t.prazo < hoje ? ' (atrasada)' : '');
+          p.className = 'prazo' + (atrasada ? ' atrasada' : '');
+          p.textContent = 'Prazo: ' + formatarData(t.prazo) + (atrasada ? ' (atrasada)' : '');
           texto.appendChild(p);
         }
  
@@ -190,7 +271,7 @@
         ex.className = 'excluir'; ex.textContent = 'Excluir';
         ex.onclick = () => excluir(t.id);
  
-        li.append(texto, ed, ex);
+        li.append(chk, texto, ed, ex);
         lista.appendChild(li);
       });
  
@@ -205,11 +286,26 @@
  
     const alternar = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'PUT' }));
     const excluir = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'DELETE' }));
-    const editar = t => {
-      const novo = prompt('Editar tarefa:', t.titulo);
-      if (novo === null || !novo.trim()) return;
-      acao(() => api(`/api/tarefas?id=${t.id}`, { method: 'PUT', body: JSON.stringify({ titulo: novo }) }));
-    };
+
+    function editar(t) {
+      idEditando = t.id;
+      $('editar-titulo').value = t.titulo;
+      $('editar-msg').textContent = '';
+      dlgEditar.showModal();
+      $('editar-titulo').select();
+    }
+    $('editar-cancelar').onclick = () => dlgEditar.close();
+ 
+    $('form-editar').addEventListener('submit', async e => {
+      e.preventDefault();
+      const novo = $('editar-titulo').value.trim();
+      if (!novo) { $('editar-msg').textContent = 'O título não pode ficar vazio'; return; }
+      try {
+        await api(`/api/tarefas?id=${idEditando}`, { method: 'PUT', body: JSON.stringify({ titulo: novo }) });
+        dlgEditar.close();
+        await carregar();
+      } catch (err) { $('editar-msg').textContent = err.message; }
+    });
  
     $('limpar').onclick = () => {
       if (!tarefas.some(t => t.concluida)) return;
@@ -235,6 +331,7 @@
       $('prazo').value = '';
     });
  
+
     (async () => {
       try { mostrarApp(await api('/api/auth')); }
       catch { mostrarAuth(); }
