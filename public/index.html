@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lista de Afazeres</title>
+  <script>try { if (localStorage.getItem('tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'; } catch (e) {}</script>
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: light;
       --bg: #f1f3f9;
       --card: #ffffff;
       --texto: #1f2430;
@@ -18,8 +19,8 @@
       --perigo: #dc2626;
       --sombra: 0 10px 30px rgba(31, 36, 48, .08);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
+    :root[data-tema="escuro"] {
+        color-scheme: dark;
         --bg: #0f1220;
         --card: #181c2e;
         --texto: #e8eaf3;
@@ -31,7 +32,6 @@
         --perigo: #f87171;
         --sombra: 0 10px 30px rgba(0, 0, 0, .45);
       }
-    }
  
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -58,6 +58,7 @@
     h1 { margin: 0 0 18px; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; text-align: center; }
     a { color: var(--primaria); }
  
+    /* Campos e botões */
     input {
       padding: 10px 12px;
       border: 1px solid var(--borda);
@@ -90,21 +91,25 @@
  
     #form-auth { display: flex; flex-direction: column; gap: 12px; }
     .troca { text-align: center; font-size: .9rem; margin: 6px 0 0; }
- 
+
     .topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
     .topo span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .topo button, .rodape button { background: transparent; color: var(--suave); border: 1px solid var(--borda); padding: 6px 12px; font-size: .85rem; font-weight: 500; }
     .topo button:hover, .rodape button:hover { background: var(--bg); color: var(--texto); }
  
+    .topo-botoes { display: flex; align-items: center; gap: 6px; }
+    #config { display: flex; align-items: center; padding: 6px 8px; }
+    #config svg { width: 16px; height: 16px; }
+
     #form { display: flex; gap: 8px; flex-wrap: wrap; }
     #titulo { flex: 1 1 180px; }
     #prazo { flex: 1 1 130px; }
 
-    .filtros { display: flex; gap: 4px; margin-top: 16px; padding: 4px; background: var(--bg); border-radius: 12px; }
-    .filtros button { flex: 1; background: transparent; color: var(--suave); font-size: .85rem; font-weight: 600; padding: 7px 8px; }
-    .filtros button:hover { background: transparent; color: var(--texto); }
-    .filtros button.ativo { background: var(--card); color: var(--texto); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
- 
+    .filtros, .segmento { display: flex; gap: 4px; margin-top: 16px; padding: 4px; background: var(--bg); border-radius: 12px; }
+    .filtros button, .segmento button { flex: 1; background: transparent; color: var(--suave); font-size: .85rem; font-weight: 600; padding: 7px 8px; }
+    .filtros button:hover, .segmento button:hover { background: transparent; color: var(--texto); }
+    .filtros button.ativo, .segmento button.ativo { background: var(--card); color: var(--texto); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+
     ul { list-style: none; padding: 0; margin: 8px 0 0; }
     li { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--borda); }
     li:last-child { border-bottom: none; }
@@ -123,7 +128,7 @@
     .conta { text-align: center; margin: 22px 0 0; }
     .link-perigo { background: none; border: none; color: var(--perigo); text-decoration: underline; padding: 4px; font-size: .8rem; font-weight: 400; }
     .link-perigo:hover { background: none; opacity: .8; }
-    
+ 
     dialog {
       border: none;
       border-radius: 16px;
@@ -141,6 +146,7 @@
     dialog form { display: flex; flex-direction: column; gap: 10px; }
     dialog input { width: 100%; }
     dialog .msg { margin: 0; }
+    dialog .segmento { margin: 0 0 10px; }
     .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
     .acoes .cancelar { background: transparent; color: var(--suave); border: 1px solid var(--borda); font-weight: 500; }
     .acoes .cancelar:hover { background: var(--bg); color: var(--texto); }
@@ -168,11 +174,19 @@
     <p class="msg" id="auth-msg"></p>
     <p class="troca"><a href="#" id="troca">Não tem conta? Cadastre-se</a></p>
   </main>
- 
+
   <main id="tela-app" hidden>
     <div class="topo">
       <span id="usuario"></span>
-      <button id="sair">Sair</button>
+      <div class="topo-botoes">
+        <button id="config" title="Configurações" aria-label="Configurações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button id="sair">Sair</button>
+      </div>
     </div>
     <h1>Lista de Afazeres</h1>
     <form id="form">
@@ -193,7 +207,7 @@
     </div>
     <p class="conta"><button id="excluir-conta" class="link-perigo">Excluir minha conta</button></p>
   </main>
- 
+
   <dialog id="dlg-editar">
     <h2>Editar tarefa</h2>
     <form id="form-editar">
@@ -205,7 +219,20 @@
       </div>
     </form>
   </dialog>
- 
+
+  <dialog id="dlg-config">
+    <h2>Configurações</h2>
+    <p>Tema</p>
+    <div class="segmento" id="temas">
+      <button type="button" data-t="claro" class="ativo">Claro</button>
+      <button type="button" data-t="escuro">Escuro</button>
+    </div>
+    <p class="msg" id="config-msg"></p>
+    <div class="acoes">
+      <button type="button" class="cancelar" id="config-fechar">Fechar</button>
+    </div>
+  </dialog>
+
   <dialog id="dlg-excluir">
     <h2>Excluir conta</h2>
     <p>Isso apaga sua conta e todas as suas tarefas, e não dá para desfazer. Para confirmar, digite seu e-mail e sua senha.</p>
@@ -224,6 +251,8 @@
     const $ = id => document.getElementById(id);
     const dlgEditar = $('dlg-editar');
     const dlgExcluir = $('dlg-excluir');
+    const dlgConfig = $('dlg-config');
+    let temaAtual = 'claro';
     let modoCadastro = false;
     let filtro = 'todas';
     let tarefas = [];
@@ -240,7 +269,7 @@
       if (!r.ok) throw new Error(dados?.erro || 'Erro na requisição');
       return dados;
     }
- 
+
     function limparTela() {
       tarefas = [];
       filtro = 'todas';
@@ -254,19 +283,22 @@
       limparTela();
       dlgEditar.close();
       dlgExcluir.close();
+      dlgConfig.close();
+      aplicarTema('claro');
       $('tela-app').hidden = true;
       $('tela-auth').hidden = false;
     }
  
     function mostrarApp(usuario) {
       limparTela();
+      aplicarTema(usuario.tema);
       $('tela-auth').hidden = true;
       $('tela-app').hidden = false;
       $('usuario').textContent = usuario.nome || usuario.email;
       $('usuario').title = usuario.email;
       carregar();
     }
- 
+
     $('troca').onclick = e => {
       e.preventDefault();
       modoCadastro = !modoCadastro;
@@ -297,6 +329,36 @@
       await api('/api/auth?acao=logout', { method: 'POST' });
       mostrarAuth();
     };
+
+    function aplicarTema(t) {
+      temaAtual = t === 'escuro' ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = temaAtual;
+      try {
+        if (temaAtual === 'escuro') localStorage.setItem('tema', 'escuro');
+        else localStorage.removeItem('tema');
+      } catch (e) {}
+      document.querySelectorAll('#temas button').forEach(b => b.classList.toggle('ativo', b.dataset.t === temaAtual));
+    }
+ 
+    $('config').onclick = () => {
+      $('config-msg').textContent = '';
+      dlgConfig.showModal();
+    };
+    $('config-fechar').onclick = () => dlgConfig.close();
+ 
+    $('temas').addEventListener('click', async e => {
+      const t = e.target.dataset.t;
+      if (!t || t === temaAtual) return;
+      const anterior = temaAtual;
+      aplicarTema(t);                     // troca na hora
+      $('config-msg').textContent = '';
+      try {
+        await api('/api/auth?acao=tema', { method: 'POST', body: JSON.stringify({ tema: t }) });
+      } catch (err) {                     // se falhar ao salvar, volta ao tema anterior
+        aplicarTema(anterior);
+        $('config-msg').textContent = err.message;
+      }
+    });
 
     $('excluir-conta').onclick = () => {
       $('excluir-msg').textContent = '';
@@ -379,7 +441,7 @@
  
     const alternar = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'PUT' }));
     const excluir = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'DELETE' }));
-
+ 
     function editar(t) {
       idEditando = t.id;
       $('editar-titulo').value = t.titulo;
@@ -424,7 +486,6 @@
       $('prazo').value = '';
     });
  
-
     (async () => {
       try { mostrarApp(await api('/api/auth')); }
       catch { mostrarAuth(); }
