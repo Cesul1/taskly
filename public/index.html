@@ -10,6 +10,7 @@
       color-scheme: light;
       --bg: #f1f3f9;
       --card: #ffffff;
+      --header-bg: rgba(255, 255, 255, .85);
       --texto: #1f2430;
       --suave: #6b7280;
       --borda: #e3e6ee;
@@ -20,45 +21,128 @@
       --sombra: 0 10px 30px rgba(31, 36, 48, .08);
     }
     :root[data-tema="escuro"] {
-        color-scheme: dark;
-        --bg: #0f1220;
-        --card: #181c2e;
-        --texto: #e8eaf3;
-        --suave: #9aa3b8;
-        --borda: #2a3047;
-        --campo: #12162a;
-        --primaria: #6366f1;
-        --primaria-hover: #818cf8;
-        --perigo: #f87171;
-        --sombra: 0 10px 30px rgba(0, 0, 0, .45);
-      }
- 
+      color-scheme: dark;
+      --bg: #0f1220;
+      --card: #181c2e;
+      --header-bg: rgba(24, 28, 46, .85);
+      --texto: #e8eaf3;
+      --suave: #9aa3b8;
+      --borda: #2a3047;
+      --campo: #12162a;
+      --primaria: #6366f1;
+      --primaria-hover: #818cf8;
+      --perigo: #f87171;
+      --sombra: 0 10px 30px rgba(0, 0, 0, .45);
+    }
+
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
- 
+
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--texto);
       display: flex;
-      justify-content: center;
-      padding: 40px 15px;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
       line-height: 1.4;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--borda);
+      width: 100%;
+    }
+    .navbar-conteudo {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -.02em;
+      color: var(--texto);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .marca-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--primaria);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .marca-logo svg { width: 18px; height: 18px; }
+
+    .nav-direita {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .nav-usuario {
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--texto);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--suave);
+      border: 1px solid var(--borda);
+      padding: 6px 12px;
+      font-size: .85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .nav-btn:hover { background: var(--bg); color: var(--texto); }
+    #config { padding: 7px 9px; }
+    #config svg { width: 17px; height: 17px; }
+
+    .conteudo-principal {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 36px 16px;
+      width: 100%;
     }
     main {
       background: var(--card);
       padding: 28px;
       border-radius: 16px;
       box-shadow: var(--sombra);
+      border: 1px solid var(--borda);
       width: 100%;
-      max-width: 460px;
-      align-self: flex-start;
+      max-width: 500px;
     }
-    h1 { margin: 0 0 18px; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; text-align: center; }
+    h1 { margin: 0 0 18px; font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; text-align: center; }
     a { color: var(--primaria); }
- 
-    /* Campos e botões */
+
     input {
       padding: 10px 12px;
       border: 1px solid var(--borda);
@@ -71,7 +155,7 @@
     }
     input::placeholder { color: var(--suave); }
     input:focus { outline: none; border-color: var(--primaria); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primaria) 25%, transparent); }
- 
+
     button {
       padding: 10px 14px;
       border: none;
@@ -86,24 +170,15 @@
     button:hover { background: var(--primaria-hover); }
     button:active { transform: translateY(1px); }
     button:focus-visible, a:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
- 
+
     .msg { color: var(--perigo); font-size: .9rem; margin: 10px 0; min-height: 1.2em; }
- 
+
     #form-auth { display: flex; flex-direction: column; gap: 12px; }
     .troca { text-align: center; font-size: .9rem; margin: 6px 0 0; }
 
-    .topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .topo span { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .topo button, .rodape button { background: transparent; color: var(--suave); border: 1px solid var(--borda); padding: 6px 12px; font-size: .85rem; font-weight: 500; }
-    .topo button:hover, .rodape button:hover { background: var(--bg); color: var(--texto); }
- 
-    .topo-botoes { display: flex; align-items: center; gap: 6px; }
-    #config { display: flex; align-items: center; padding: 6px 8px; }
-    #config svg { width: 16px; height: 16px; }
-
     #form { display: flex; gap: 8px; flex-wrap: wrap; }
-    #titulo { flex: 1 1 180px; }
-    #prazo { flex: 1 1 130px; }
+    #titulo { flex: 1 1 200px; }
+    #prazo { flex: 1 1 135px; }
 
     .filtros, .segmento { display: flex; gap: 4px; margin-top: 16px; padding: 4px; background: var(--bg); border-radius: 12px; }
     .filtros button, .segmento button { flex: 1; background: transparent; color: var(--suave); font-size: .85rem; font-weight: 600; padding: 7px 8px; }
@@ -122,15 +197,32 @@
     li .editar:hover { background: var(--bg); color: var(--texto); }
     li .excluir { color: var(--perigo); border-color: color-mix(in srgb, var(--perigo) 40%, transparent); }
     li .excluir:hover { background: color-mix(in srgb, var(--perigo) 12%, transparent); color: var(--perigo); }
- 
-    .rodape { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: .85rem; color: var(--suave); }
- 
-    .conta { text-align: center; margin: 22px 0 0; }
-    .link-perigo { background: none; border: none; color: var(--perigo); text-decoration: underline; padding: 4px; font-size: .8rem; font-weight: 400; }
-    .link-perigo:hover { background: none; opacity: .8; }
- 
+
+    .rodape-lista { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borda); font-size: .85rem; color: var(--suave); }
+    .rodape-lista button { background: transparent; color: var(--suave); border: 1px solid var(--borda); padding: 6px 12px; font-size: .85rem; font-weight: 500; }
+    .rodape-lista button:hover { background: var(--bg); color: var(--texto); }
+
+    .site-footer {
+      border-top: 1px solid var(--borda);
+      background: var(--card);
+      color: var(--suave);
+      font-size: .82rem;
+      width: 100%;
+      margin-top: auto;
+    }
+    .footer-conteudo {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     dialog {
-      border: none;
+      border: 1px solid var(--borda);
       border-radius: 16px;
       padding: 24px;
       width: min(92vw, 400px);
@@ -147,66 +239,118 @@
     dialog input { width: 100%; }
     dialog .msg { margin: 0; }
     dialog .segmento { margin: 0 0 10px; }
-    .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+    .zona-perigo {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--borda);
+    }
+    .zona-perigo-titulo {
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--perigo);
+      margin-bottom: 6px;
+    }
+    .btn-excluir-conta {
+      width: 100%;
+      background: color-mix(in srgb, var(--perigo) 10%, transparent);
+      color: var(--perigo);
+      border: 1px solid color-mix(in srgb, var(--perigo) 35%, transparent);
+      font-size: .88rem;
+      padding: 9px 12px;
+    }
+    .btn-excluir-conta:hover {
+      background: var(--perigo);
+      color: #fff;
+    }
+
+    .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .acoes .cancelar { background: transparent; color: var(--suave); border: 1px solid var(--borda); font-weight: 500; }
     .acoes .cancelar:hover { background: var(--bg); color: var(--texto); }
     .acoes .perigo { background: var(--perigo); color: #fff; }
     .acoes .perigo:hover { background: var(--perigo); opacity: .9; }
- 
-    @media (max-width: 480px) {
-      body { padding: 16px 10px; }
+
+    @media (max-width: 520px) {
+      .navbar-conteudo { padding: 10px 14px; }
+      .marca span { font-size: 1rem; }
+      .nav-usuario { max-width: 95px; font-size: .82rem; }
+      .nav-btn { padding: 6px 9px; font-size: .8rem; }
+      .conteudo-principal { padding: 20px 12px; }
       main { padding: 20px 16px; border-radius: 14px; }
       #form button[type="submit"] { flex: 1 1 100%; }
       li { gap: 8px; }
       li button { padding: 5px 8px; }
+      .footer-conteudo { flex-direction: column; text-align: center; gap: 4px; }
     }
   </style>
 </head>
 <body>
-  <main id="tela-auth" hidden>
-    <h1 id="auth-titulo">Entrar</h1>
-    <form id="form-auth">
-      <input type="text" id="nome" placeholder="Seu nome" maxlength="50" autocomplete="name" hidden>
-      <input type="email" id="email" placeholder="E-mail" required autocomplete="email">
-      <input type="password" id="senha" placeholder="Senha (mín. 6 caracteres)" required minlength="6" autocomplete="current-password">
-      <button type="submit" id="auth-btn">Entrar</button>
-    </form>
-    <p class="msg" id="auth-msg"></p>
-    <p class="troca"><a href="#" id="troca">Não tem conta? Cadastre-se</a></p>
-  </main>
 
-  <main id="tela-app" hidden>
-    <div class="topo">
-      <span id="usuario"></span>
-      <div class="topo-botoes">
-        <button id="config" title="Configurações" aria-label="Configurações">
+  <header class="navbar">
+    <div class="navbar-conteudo">
+      <div class="marca">
+        <div class="marca-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 11 12 14 22 4"></polyline>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <span>Lista de Afazeres</span>
+      </div>
+
+      <div class="nav-direita" id="nav-acoes" hidden>
+        <span class="nav-usuario" id="usuario"></span>
+        <button type="button" class="nav-btn" id="config" title="Configurações" aria-label="Configurações">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
-        <button id="sair">Sair</button>
+        <button type="button" class="nav-btn" id="sair">Sair</button>
       </div>
     </div>
-    <h1>Lista de Afazeres</h1>
-    <form id="form">
-      <input type="text" id="titulo" placeholder="Nova tarefa..." maxlength="200" required>
-      <input type="date" id="prazo" title="Prazo (opcional)">
-      <button type="submit">Adicionar</button>
-    </form>
-    <div class="filtros" id="filtros">
-      <button data-f="todas" class="ativo">Todas</button>
-      <button data-f="pendentes">Pendentes</button>
-      <button data-f="concluidas">Concluídas</button>
+  </header>
+
+  <div class="conteudo-principal">
+    <main id="tela-auth" hidden>
+      <h1 id="auth-titulo">Entrar</h1>
+      <form id="form-auth">
+        <input type="text" id="nome" placeholder="Seu nome" maxlength="50" autocomplete="name" hidden>
+        <input type="email" id="email" placeholder="E-mail" required autocomplete="email">
+        <input type="password" id="senha" placeholder="Senha (mín. 6 caracteres)" required minlength="6" autocomplete="current-password">
+        <button type="submit" id="auth-btn">Entrar</button>
+      </form>
+      <p class="msg" id="auth-msg"></p>
+      <p class="troca"><a href="#" id="troca">Não tem conta? Cadastre-se</a></p>
+    </main>
+
+    <main id="tela-app" hidden>
+      <h1>Minhas Tarefas</h1>
+      <form id="form">
+        <input type="text" id="titulo" placeholder="Nova tarefa..." maxlength="200" required>
+        <input type="date" id="prazo" title="Prazo (opcional)">
+        <button type="submit">Adicionar</button>
+      </form>
+      <div class="filtros" id="filtros">
+        <button data-f="todas" class="ativo">Todas</button>
+        <button data-f="pendentes">Pendentes</button>
+        <button data-f="concluidas">Concluídas</button>
+      </div>
+      <p class="msg" id="msg"></p>
+      <ul id="lista"></ul>
+      <div class="rodape-lista">
+        <span id="contador"></span>
+        <button id="limpar">Limpar concluídas</button>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-conteudo">
+      <span>&copy; <span id="ano-atual"></span> Lista de Afazeres. Todos os direitos reservados.</span>
+      <span>Organize seu dia com simplicidade.</span>
     </div>
-    <p class="msg" id="msg"></p>
-    <ul id="lista"></ul>
-    <div class="rodape">
-      <span id="contador"></span>
-      <button id="limpar">Limpar concluídas</button>
-    </div>
-    <p class="conta"><button id="excluir-conta" class="link-perigo">Excluir minha conta</button></p>
-  </main>
+  </footer>
 
   <dialog id="dlg-editar">
     <h2>Editar tarefa</h2>
@@ -222,12 +366,19 @@
 
   <dialog id="dlg-config">
     <h2>Configurações</h2>
-    <p>Tema</p>
+    <p>Aparência do site</p>
     <div class="segmento" id="temas">
       <button type="button" data-t="claro" class="ativo">Claro</button>
       <button type="button" data-t="escuro">Escuro</button>
     </div>
     <p class="msg" id="config-msg"></p>
+
+    <div class="zona-perigo">
+      <div class="zona-perigo-titulo">Conta</div>
+      <p>Deseja encerrar permanentemente o seu cadastro?</p>
+      <button type="button" id="excluir-conta" class="btn-excluir-conta">Excluir minha conta</button>
+    </div>
+
     <div class="acoes">
       <button type="button" class="cancelar" id="config-fechar">Fechar</button>
     </div>
@@ -242,11 +393,11 @@
       <p class="msg" id="excluir-msg"></p>
       <div class="acoes">
         <button type="button" class="cancelar" id="excluir-cancelar">Cancelar</button>
-        <button type="submit" class="perigo">Excluir minha conta</button>
+        <button type="submit" class="perigo">Confirmar exclusão</button>
       </div>
     </form>
   </dialog>
- 
+
   <script>
     const $ = id => document.getElementById(id);
     const dlgEditar = $('dlg-editar');
@@ -257,7 +408,9 @@
     let filtro = 'todas';
     let tarefas = [];
     let idEditando = null;
- 
+
+    $('ano-atual').textContent = new Date().getFullYear();
+
     async function api(url, opts = {}) {
       const r = await fetch(url, {
         credentials: 'same-origin',
@@ -278,22 +431,24 @@
       $('msg').textContent = '';
       document.querySelectorAll('#filtros button').forEach(b => b.classList.toggle('ativo', b.dataset.f === 'todas'));
     }
- 
+
     function mostrarAuth() {
       limparTela();
       dlgEditar.close();
       dlgExcluir.close();
       dlgConfig.close();
       aplicarTema('claro');
+      $('nav-acoes').hidden = true;
       $('tela-app').hidden = true;
       $('tela-auth').hidden = false;
     }
- 
+
     function mostrarApp(usuario) {
       limparTela();
       aplicarTema(usuario.tema);
       $('tela-auth').hidden = true;
       $('tela-app').hidden = false;
+      $('nav-acoes').hidden = false;
       $('usuario').textContent = usuario.nome || usuario.email;
       $('usuario').title = usuario.email;
       carregar();
@@ -310,7 +465,7 @@
       $('senha').autocomplete = modoCadastro ? 'new-password' : 'current-password';
       $('auth-msg').textContent = '';
     };
- 
+
     $('form-auth').addEventListener('submit', async e => {
       e.preventDefault();
       try {
@@ -324,7 +479,7 @@
         mostrarApp(u);
       } catch (err) { $('auth-msg').textContent = err.message; }
     });
- 
+
     $('sair').onclick = async () => {
       await api('/api/auth?acao=logout', { method: 'POST' });
       mostrarAuth();
@@ -339,34 +494,35 @@
       } catch (e) {}
       document.querySelectorAll('#temas button').forEach(b => b.classList.toggle('ativo', b.dataset.t === temaAtual));
     }
- 
+
     $('config').onclick = () => {
       $('config-msg').textContent = '';
       dlgConfig.showModal();
     };
     $('config-fechar').onclick = () => dlgConfig.close();
- 
+
     $('temas').addEventListener('click', async e => {
       const t = e.target.dataset.t;
       if (!t || t === temaAtual) return;
       const anterior = temaAtual;
-      aplicarTema(t);                     // troca na hora
+      aplicarTema(t);
       $('config-msg').textContent = '';
       try {
         await api('/api/auth?acao=tema', { method: 'POST', body: JSON.stringify({ tema: t }) });
-      } catch (err) {                     // se falhar ao salvar, volta ao tema anterior
+      } catch (err) {
         aplicarTema(anterior);
         $('config-msg').textContent = err.message;
       }
     });
 
     $('excluir-conta').onclick = () => {
+      dlgConfig.close();
       $('excluir-msg').textContent = '';
       dlgExcluir.showModal();
     };
     $('excluir-cancelar').onclick = () => dlgExcluir.close();
     dlgExcluir.addEventListener('close', () => $('form-excluir').reset());
- 
+
     $('form-excluir').addEventListener('submit', async e => {
       e.preventDefault();
       try {
@@ -385,26 +541,26 @@
         render();
       } catch (e) { $('msg').textContent = 'Erro: ' + e.message; }
     }
- 
+
     function formatarData(s) { const [a, m, d] = s.split('-'); return `${d}/${m}/${a}`; }
- 
+
     function render() {
-      const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD
+      const hoje = new Date().toLocaleDateString('sv-SE');
       const visiveis = tarefas.filter(t =>
         filtro === 'todas' ? true : filtro === 'concluidas' ? t.concluida : !t.concluida);
- 
+
       const lista = $('lista');
       lista.innerHTML = '';
       visiveis.forEach(t => {
         const li = document.createElement('li');
         if (t.concluida) li.className = 'feita';
- 
+
         const chk = document.createElement('input');
         chk.type = 'checkbox';
         chk.checked = t.concluida;
         chk.setAttribute('aria-label', 'Marcar como concluída');
         chk.onchange = () => alternar(t.id);
- 
+
         const texto = document.createElement('div');
         texto.className = 'texto';
         const titulo = document.createElement('span');
@@ -418,30 +574,30 @@
           p.textContent = 'Prazo: ' + formatarData(t.prazo) + (atrasada ? ' (atrasada)' : '');
           texto.appendChild(p);
         }
- 
+
         const ed = document.createElement('button');
         ed.className = 'editar'; ed.textContent = 'Editar';
         ed.onclick = () => editar(t);
         const ex = document.createElement('button');
         ex.className = 'excluir'; ex.textContent = 'Excluir';
         ex.onclick = () => excluir(t.id);
- 
+
         li.append(chk, texto, ed, ex);
         lista.appendChild(li);
       });
- 
+
       const pend = tarefas.filter(t => !t.concluida).length;
       $('contador').textContent = `${pend} pendente(s) de ${tarefas.length}`;
     }
- 
+
     async function acao(fn) {
       try { await fn(); await carregar(); }
       catch (e) { $('msg').textContent = 'Erro: ' + e.message; }
     }
- 
+
     const alternar = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'PUT' }));
     const excluir = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'DELETE' }));
- 
+
     function editar(t) {
       idEditando = t.id;
       $('editar-titulo').value = t.titulo;
@@ -450,7 +606,7 @@
       $('editar-titulo').select();
     }
     $('editar-cancelar').onclick = () => dlgEditar.close();
- 
+
     $('form-editar').addEventListener('submit', async e => {
       e.preventDefault();
       const novo = $('editar-titulo').value.trim();
@@ -461,13 +617,13 @@
         await carregar();
       } catch (err) { $('editar-msg').textContent = err.message; }
     });
- 
+
     $('limpar').onclick = () => {
       if (!tarefas.some(t => t.concluida)) return;
       if (confirm('Apagar todas as tarefas concluídas?'))
         acao(() => api('/api/tarefas?concluidas=1', { method: 'DELETE' }));
     };
- 
+
     $('filtros').addEventListener('click', e => {
       const f = e.target.dataset.f;
       if (!f) return;
@@ -475,7 +631,7 @@
       document.querySelectorAll('#filtros button').forEach(b => b.classList.toggle('ativo', b.dataset.f === f));
       render();
     });
- 
+
     $('form').addEventListener('submit', async e => {
       e.preventDefault();
       await acao(() => api('/api/tarefas', {
@@ -485,7 +641,7 @@
       $('titulo').value = '';
       $('prazo').value = '';
     });
- 
+
     (async () => {
       try { mostrarApp(await api('/api/auth')); }
       catch { mostrarAuth(); }
@@ -493,4 +649,3 @@
   </script>
 </body>
 </html>
- 
