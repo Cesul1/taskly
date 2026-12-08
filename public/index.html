@@ -10,7 +10,6 @@
       color-scheme: light;
       --bg: #f1f3f9;
       --card: #ffffff;
-      --header-bg: rgba(255, 255, 255, .85);
       --texto: #1f2430;
       --suave: #6b7280;
       --borda: #e3e6ee;
@@ -19,12 +18,19 @@
       --primaria-hover: #4338ca;
       --perigo: #dc2626;
       --sombra: 0 10px 30px rgba(31, 36, 48, .08);
+
+      --chrome-bg: rgba(24, 28, 46, .95);
+      --chrome-texto: #f3f4f6;
+      --chrome-suave: #cbd5e1;
+      --chrome-borda: #2a3047;
+      --chrome-btn-hover: rgba(255, 255, 255, .1);
+      --logo-bg: #4f46e5;
+      --logo-cor: #ffffff;
     }
     :root[data-tema="escuro"] {
       color-scheme: dark;
       --bg: #0f1220;
       --card: #181c2e;
-      --header-bg: rgba(24, 28, 46, .85);
       --texto: #e8eaf3;
       --suave: #9aa3b8;
       --borda: #2a3047;
@@ -33,6 +39,14 @@
       --primaria-hover: #818cf8;
       --perigo: #f87171;
       --sombra: 0 10px 30px rgba(0, 0, 0, .45);
+
+      --chrome-bg: rgba(49, 52, 102, .95);
+      --chrome-texto: #ffffff;
+      --chrome-suave: #c7d2fe;
+      --chrome-borda: #434785;
+      --chrome-btn-hover: rgba(255, 255, 255, .12);
+      --logo-bg: #ffffff;
+      --logo-cor: #313466;
     }
 
     * { box-sizing: border-box; }
@@ -54,10 +68,11 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: var(--header-bg);
+      background: var(--chrome-bg);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--borda);
+      border-bottom: 1px solid var(--chrome-borda);
+      color: var(--chrome-texto);
       width: 100%;
     }
     .navbar-conteudo {
@@ -76,7 +91,7 @@
       font-weight: 700;
       font-size: 1.1rem;
       letter-spacing: -.02em;
-      color: var(--texto);
+      color: var(--chrome-texto);
       text-decoration: none;
       flex-shrink: 0;
     }
@@ -84,11 +99,12 @@
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: var(--primaria);
-      color: #fff;
+      background: var(--logo-bg);
+      color: var(--logo-cor);
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      transition: background .15s, color .15s;
     }
     .marca-logo svg { width: 18px; height: 18px; }
 
@@ -101,7 +117,7 @@
     .nav-usuario {
       font-size: .9rem;
       font-weight: 600;
-      color: var(--texto);
+      color: var(--chrome-texto);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -109,8 +125,8 @@
     }
     .nav-btn {
       background: transparent;
-      color: var(--suave);
-      border: 1px solid var(--borda);
+      color: var(--chrome-suave);
+      border: 1px solid var(--chrome-borda);
       padding: 6px 12px;
       font-size: .85rem;
       font-weight: 500;
@@ -119,7 +135,7 @@
       gap: 6px;
       flex-shrink: 0;
     }
-    .nav-btn:hover { background: var(--bg); color: var(--texto); }
+    .nav-btn:hover { background: var(--chrome-btn-hover); color: var(--chrome-texto); }
     #config { padding: 7px 9px; }
     #config svg { width: 17px; height: 17px; }
 
@@ -203,9 +219,9 @@
     .rodape-lista button:hover { background: var(--bg); color: var(--texto); }
 
     .site-footer {
-      border-top: 1px solid var(--borda);
-      background: var(--card);
-      color: var(--suave);
+      border-top: 1px solid var(--chrome-borda);
+      background: var(--chrome-bg);
+      color: var(--chrome-suave);
       font-size: .82rem;
       width: 100%;
       margin-top: auto;
