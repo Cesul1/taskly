@@ -53,11 +53,16 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
 
+    html {
+      background: var(--bg);
+    }
+
     body {
       position: relative;
+      z-index: 0;
       overflow-x: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: transparent;
       color: var(--texto);
       display: flex;
       flex-direction: column;
@@ -67,27 +72,29 @@
       line-height: 1.4;
     }
 
-  body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 118vw;
-    height: 100vh;
-    background-image: url('/textura.jpg');
-    background-size: cover;
-    background-position: center;
-    opacity: .45;
-    pointer-events: none;
-    z-index: -1;
-    animation: deslizarTextura 30s ease-in-out infinite alternate;
-  }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 118vw;
+      height: 100vh;
+      background-image: url('/textura.jpg');
+      background-size: cover;
+      background-position: center;
+      opacity: .75;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: -1;
+      animation: deslizarTextura 30s ease-in-out infinite alternate;
+    }
 
-  :root[data-tema="escuro"] body::before {
-    opacity: .14;
-    filter: invert(1) contrast(1.1);
-  }
-
+    :root[data-tema="escuro"] body::before {
+      opacity: .18;
+      mix-blend-mode: screen;
+      filter: invert(1) contrast(1.2);
+    }
+    
   @keyframes deslizarTextura {
     0% {
       transform: translate3d(0, 0, 0) scale(1.03);
