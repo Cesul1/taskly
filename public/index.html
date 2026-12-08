@@ -338,47 +338,6 @@
       background: var(--perigo);
       color: #fff;
     }
-   
-body {
-  position: relative;
-  overflow-x: hidden;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: calc(100% + 400px);
-  height: 100%;
-  background-image: url('/public/Indieground_Abstract_Textures_01.jpg'); /
-  background-repeat: repeat;
-  background-size: 400px 400px; 
-  opacity: 0.08; 
-  pointer-events: none; 
-  z-index: -1;
-  animation: deslizarTextura 35s linear infinite;
-}
-
-:root[data-tema="escuro"] body::before {
-  opacity: 0.06;
-  filter: invert(1); 
-}
-
-@keyframes deslizarTextura {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-400px, 0, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::before {
-    animation: none;
-  }
-}
 
     .acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .acoes .cancelar { background: transparent; color: var(--suave); border: 1px solid var(--borda); font-weight: 500; }
