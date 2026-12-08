@@ -54,6 +54,8 @@
     [hidden] { display: none !important; }
 
     body {
+      position: relative;
+      overflow-x: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--texto);
@@ -63,6 +65,34 @@
       min-height: 100dvh;
       margin: 0;
       line-height: 1.4;
+    }
+
+    /* Textura de fundo deslizante */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: calc(100% + 400px);
+      height: 100%;
+      background-image: url('/textura.png'); 
+      background-repeat: repeat;
+      background-size: 400px 400px;
+      opacity: .08;
+      pointer-events: none;
+      z-index: -1;
+      animation: deslizarTextura 35s linear infinite;
+    }
+    :root[data-tema="escuro"] body::before {
+      opacity: .06;
+      filter: invert(1);
+    }
+    @keyframes deslizarTextura {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-400px, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body::before { animation: none; }
     }
 
     .navbar {
@@ -217,7 +247,6 @@
 
     .rodape-lista { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borda); font-size: .85rem; color: var(--suave); }
 
-    /* Popover abaixo do botão Limpar concluídas */
     .limpar-wrap { position: relative; display: inline-block; }
     .limpar-wrap > button { background: transparent; color: var(--suave); border: 1px solid var(--borda); padding: 6px 12px; font-size: .85rem; font-weight: 500; }
     .limpar-wrap > button:hover { background: var(--bg); color: var(--texto); }
