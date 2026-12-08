@@ -103,6 +103,25 @@
     }
   }
 
+  @media (orientation: portrait) {
+      body::before {
+        top: 50%;
+        left: 50%;
+        width: 118vh;
+        height: 118vw;
+        animation: deslizarTexturaVertical 30s ease-in-out infinite alternate;
+      }
+    }
+
+    @keyframes deslizarTexturaVertical {
+      0% {
+        transform: translate3d(-50%, calc(-50% - 6vh), 0) rotate(90deg) scale(1.03);
+      }
+      100% {
+        transform: translate3d(-50%, calc(-50% + 6vh), 0) rotate(90deg) scale(1.03);
+      }
+    }
+
   @media (prefers-reduced-motion: reduce) {
     body::before {
       animation: none;
