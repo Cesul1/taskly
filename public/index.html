@@ -145,7 +145,7 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 36px 16px;
+      padding: 36px 16px 64px;
       width: 100%;
     }
     main {
@@ -216,8 +216,66 @@
     li .excluir:hover { background: color-mix(in srgb, var(--perigo) 12%, transparent); color: var(--perigo); }
 
     .rodape-lista { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borda); font-size: .85rem; color: var(--suave); }
-    .rodape-lista button { background: transparent; color: var(--suave); border: 1px solid var(--borda); padding: 6px 12px; font-size: .85rem; font-weight: 500; }
-    .rodape-lista button:hover { background: var(--bg); color: var(--texto); }
+
+    /* Popover abaixo do botão Limpar concluídas */
+    .limpar-wrap { position: relative; display: inline-block; }
+    .limpar-wrap > button { background: transparent; color: var(--suave); border: 1px solid var(--borda); padding: 6px 12px; font-size: .85rem; font-weight: 500; }
+    .limpar-wrap > button:hover { background: var(--bg); color: var(--texto); }
+    .popover-limpar {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 230px;
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .22);
+      z-index: 20;
+      animation: popIn .14s ease-out;
+    }
+    .popover-limpar::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: 22px;
+      width: 10px;
+      height: 10px;
+      background: var(--card);
+      border-left: 1px solid var(--borda);
+      border-top: 1px solid var(--borda);
+      transform: rotate(45deg);
+    }
+    .popover-limpar p {
+      margin: 0 0 10px;
+      font-size: .84rem;
+      color: var(--texto);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+    .popover-acoes {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .popover-acoes button {
+      padding: 5px 10px;
+      font-size: .8rem;
+      border-radius: 8px;
+    }
+    .popover-acoes .pop-cancelar {
+      background: transparent;
+      color: var(--suave);
+      border: 1px solid var(--borda);
+      font-weight: 500;
+    }
+    .popover-acoes .pop-cancelar:hover { background: var(--bg); color: var(--texto); }
+    .popover-acoes .pop-confirmar { background: var(--perigo); color: #fff; }
+    .popover-acoes .pop-confirmar:hover { background: var(--perigo); opacity: .9; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-4px) scale(.97); }
+      to { opacity: 1; transform: none; }
+    }
 
     .site-footer {
       border-top: 1px solid var(--chrome-borda);
@@ -292,7 +350,7 @@
       .marca span { font-size: 1rem; }
       .nav-usuario { max-width: 95px; font-size: .82rem; }
       .nav-btn { padding: 6px 9px; font-size: .8rem; }
-      .conteudo-principal { padding: 20px 12px; }
+      .conteudo-principal { padding: 20px 12px 56px; }
       main { padding: 20px 16px; border-radius: 14px; }
       #form button[type="submit"] { flex: 1 1 100%; }
       li { gap: 8px; }
@@ -357,7 +415,16 @@
       <ul id="lista"></ul>
       <div class="rodape-lista">
         <span id="contador"></span>
-        <button id="limpar">Limpar concluídas</button>
+        <div class="limpar-wrap" id="limpar-wrap">
+          <button type="button" id="limpar" aria-expanded="false" aria-controls="popover-limpar">Limpar concluídas</button>
+          <div class="popover-limpar" id="popover-limpar" role="dialog" aria-label="Confirmar limpeza" hidden>
+            <p>Apagar todas as tarefas concluídas?</p>
+            <div class="popover-acoes">
+              <button type="button" class="pop-cancelar" id="limpar-nao">Cancelar</button>
+              <button type="button" class="pop-confirmar" id="limpar-sim">Apagar</button>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -420,6 +487,7 @@
     const dlgEditar = $('dlg-editar');
     const dlgExcluir = $('dlg-excluir');
     const dlgConfig = $('dlg-config');
+    const popLimpar = $('popover-limpar');
     let temaAtual = 'claro';
     let modoCadastro = false;
     let filtro = 'todas';
@@ -440,9 +508,15 @@
       return dados;
     }
 
+    function fecharPopoverLimpar() {
+      popLimpar.hidden = true;
+      $('limpar').setAttribute('aria-expanded', 'false');
+    }
+
     function limparTela() {
       tarefas = [];
       filtro = 'todas';
+      fecharPopoverLimpar();
       $('lista').innerHTML = '';
       $('contador').textContent = '';
       $('msg').textContent = '';
@@ -513,6 +587,7 @@
     }
 
     $('config').onclick = () => {
+      fecharPopoverLimpar();
       $('config-msg').textContent = '';
       dlgConfig.showModal();
     };
@@ -616,6 +691,7 @@
     const excluir = id => acao(() => api(`/api/tarefas?id=${id}`, { method: 'DELETE' }));
 
     function editar(t) {
+      fecharPopoverLimpar();
       idEditando = t.id;
       $('editar-titulo').value = t.titulo;
       $('editar-msg').textContent = '';
@@ -637,9 +713,31 @@
 
     $('limpar').onclick = () => {
       if (!tarefas.some(t => t.concluida)) return;
-      if (confirm('Apagar todas as tarefas concluídas?'))
-        acao(() => api('/api/tarefas?concluidas=1', { method: 'DELETE' }));
+      const abrindo = popLimpar.hidden;
+      popLimpar.hidden = !abrindo;
+      $('limpar').setAttribute('aria-expanded', String(abrindo));
+      if (abrindo) $('limpar-sim').focus();
     };
+
+    $('limpar-nao').onclick = fecharPopoverLimpar;
+
+    $('limpar-sim').onclick = () => {
+      fecharPopoverLimpar();
+      acao(() => api('/api/tarefas?concluidas=1', { method: 'DELETE' }));
+    };
+
+    document.addEventListener('click', e => {
+      if (!popLimpar.hidden && !$('limpar-wrap').contains(e.target)) {
+        fecharPopoverLimpar();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !popLimpar.hidden) {
+        fecharPopoverLimpar();
+        $('limpar').focus();
+      }
+    });
 
     $('filtros').addEventListener('click', e => {
       const f = e.target.dataset.f;
