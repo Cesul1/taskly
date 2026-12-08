@@ -67,33 +67,41 @@
       line-height: 1.4;
     }
 
-    /* Textura de fundo deslizante */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 118vw;
+    height: 100vh;
+    background-image: url('/textura.jpg');
+    background-size: cover;
+    background-position: center;
+    opacity: .45;
+    pointer-events: none;
+    z-index: -1;
+    animation: deslizarTextura 30s ease-in-out infinite alternate;
+  }
+
+  :root[data-tema="escuro"] body::before {
+    opacity: .14;
+    filter: invert(1) contrast(1.1);
+  }
+
+  @keyframes deslizarTextura {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1.03);
+    }
+    100% {
+      transform: translate3d(-15vw, 0, 0) scale(1.03);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
     body::before {
-      content: "";
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: calc(100% + 400px);
-      height: 100%;
-      background-image: url('https://unsplash.com/pt-br/fotografias/um-close-up-de-uma-parede-branca-com-linhas-onduladas-75xPHEQBmvA'); 
-      background-repeat: repeat;
-      background-size: 400px 400px;
-      opacity: .08;
-      pointer-events: none;
-      z-index: -1;
-      animation: deslizarTextura 35s linear infinite;
+      animation: none;
     }
-    :root[data-tema="escuro"] body::before {
-      opacity: .06;
-      filter: invert(1);
-    }
-    @keyframes deslizarTextura {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-400px, 0, 0); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      body::before { animation: none; }
-    }
+  }
 
     .navbar {
       position: sticky;
