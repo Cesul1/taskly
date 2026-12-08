@@ -79,20 +79,19 @@
       left: 0;
       width: 118vw;
       height: 100vh;
-      background-image: url('/public/textura.jpg');
+      background-image: url('./textura.jpg');
       background-size: cover;
       background-position: center;
-      opacity: .75;
-      mix-blend-mode: multiply;
+      opacity: .65;
+      filter: contrast(1.6) brightness(0.95);
       pointer-events: none;
       z-index: -1;
       animation: deslizarTextura 30s ease-in-out infinite alternate;
     }
 
     :root[data-tema="escuro"] body::before {
-      opacity: .18;
-      mix-blend-mode: screen;
-      filter: invert(1) contrast(1.2);
+      opacity: .22;
+      filter: invert(1) contrast(1.5);
     }
     
   @keyframes deslizarTextura {
